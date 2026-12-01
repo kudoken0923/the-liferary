@@ -284,6 +284,26 @@
       /* ---------- フッター ---------- */
       footer { margin-top: 76px; border-top: 1px solid var(--line); padding-top: 26px; color: var(--muted); font-size: .82rem; }
       footer .f-title { font-family: "Shippori Mincho B1", serif; color: var(--ink-soft); font-size: .95rem; font-weight: 600; margin-bottom: 4px; }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+      .footer-link-btn { font: inherit; font-size: .84rem; font-weight: 700; color: var(--accent); background: none; border: none; padding: 4px 2px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+      .footer-link-btn:hover { color: var(--accent-deep); }
+      .terms-link { font: inherit; font-size: .86rem; font-weight: 700; color: var(--accent); background: none; border: none; padding: 4px 2px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+      .terms-link:hover { color: var(--accent-deep); }
+      .join-terms { text-align: center; margin: 12px 0 0; }
+
+      /* ---------- 規約 ---------- */
+      .terms-sheet { max-width: 720px; }
+      .terms-body { font-size: .92rem; line-height: 1.9; color: var(--ink-soft); }
+      .terms-body h2 { font-family: "Shippori Mincho B1", serif; font-size: 1.45rem; font-weight: 800; line-height: 1.4; color: var(--ink); margin: 0 36px 6px 0; }
+      .terms-body .terms-lead-label { font-size: .72rem; font-weight: 900; letter-spacing: .18em; color: var(--gold); margin: 0 0 18px; }
+      .terms-body h3 { font-size: 1.05rem; font-weight: 900; color: var(--ink); line-height: 1.5; margin: 30px 0 10px; padding-bottom: 8px; border-bottom: 1.5px solid var(--line); }
+      .terms-body h3:first-of-type { margin-top: 22px; }
+      .terms-body h4 { font-size: .96rem; font-weight: 900; color: var(--ink); margin: 18px 0 6px; }
+      .terms-body p { margin: 0 0 12px; }
+      .terms-body ul { margin: 0 0 14px; padding-left: 1.25em; }
+      .terms-body li { margin: 0 0 6px; }
+      .terms-body li::marker { color: var(--accent); }
+      .terms-body a { color: var(--accent); font-weight: 700; word-break: break-all; }
 
       /* ---------- モーダル共通 ---------- */
       .overlay {
@@ -590,11 +610,15 @@
           <a class="btn btn-ghost" href="#join" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">まずは並んでいる本を見てみる</a>
         </div>
         <p class="join-note">ボタンを押すと公式LINEが開きます。登録後、「電子書籍を作りたい」と送ってください。<br />まずはあなたの話を聞かせてください。</p>
+        <p class="join-terms"><button type="button" class="terms-link" data-open-terms>掲載にあたっての規約はこちら</button></p>
       </section>
 
       <footer>
         <p class="f-title">THE LIFERARY｜著者たちの人生図書館</p>
         <p>ここに並ぶ書籍は、著者のPDFが表紙とともに並び、誰でもその場で読めるようになっています。各著者のページからは、著書の一覧と著者への相談・公式LINEへ進めます。読者の感想は各本の詳細ページに掲載でき、トップの「読者の声」にもピックアップされます。電子書籍を作って掲載したい方は、主催・工藤健の公式LINE（<a href="https://lin.ee/Ya2nyIu" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">https://lin.ee/Ya2nyIu</a>）からご相談ください。</p>
+        <div class="footer-links">
+          <button type="button" class="footer-link-btn" data-open-terms>掲載・利用規約</button>
+        </div>
       </footer>
     </div>
 
@@ -619,6 +643,84 @@
       <div class="sheet">
         <button class="sheet-close" data-close aria-label="閉じる">✕</button>
         <div id="author-body"></div>
+      </div>
+    </div>
+
+    <!-- 掲載・利用規約 -->
+    <div class="overlay" id="terms-overlay" role="dialog" aria-modal="true" aria-label="掲載・利用規約">
+      <div class="sheet terms-sheet">
+        <button class="sheet-close" data-close aria-label="閉じる">✕</button>
+        <div class="terms-body" id="terms-body">
+          <h2>THE LIFERARY 掲載・利用規約</h2>
+          <p class="terms-lead-label">TERMS</p>
+
+          <h4>はじめに</h4>
+          <p>THE LIFERARY（以下「当館」）は、著者一人ひとりの人生や経験が詰まった電子書籍を並べ、読者と著者が安心して繋がれる場所を目指しています。その安心を守るため、掲載とご利用にあたってのルールを定めます。</p>
+
+          <h3>1. 掲載について（著者の方へ）</h3>
+
+          <h4>掲載できる本</h4>
+          <ul>
+            <li>ご自身が著作権を持つ、ご自身の経験や想いをもとにした電子書籍</li>
+            <li>内容に責任を持ち、読者からの問い合わせに対応できる方の本</li>
+          </ul>
+
+          <h4>掲載できないもの・禁止事項</h4>
+          <p>次のいずれかに当たる本や情報は、掲載をお断りします。また、掲載後に該当が判明した場合は、事前の予告なく掲載を取り下げることがあります。</p>
+          <ul>
+            <li>他人の著作物・写真・イラスト等を、権利者の許可なく使用したもの</li>
+            <li>実在する第三者の個人情報やプライバシーを、本人の同意なく含むもの</li>
+            <li>特定の個人や団体への誹謗中傷、差別的な表現を含むもの</li>
+            <li>虚偽の実績・経歴・肩書き、実際にはない口コミや推薦文を載せたもの</li>
+            <li>「必ず治る」「確実に稼げる」など、効果や成果を保証・断定する表現を含むもの（医療・健康・投資・副業などの分野は特にご注意ください）</li>
+            <li>法令や公序良俗に反する内容、犯罪や危険な行為を助長する内容</li>
+            <li>その他、運営が当館の趣旨に合わないと判断したもの</li>
+          </ul>
+
+          <h4>著者の責任</h4>
+          <ul>
+            <li>本の内容、著者ページの情報、相談先リンクの正確性については、著者ご自身の責任となります。</li>
+            <li>読者とのやり取り（相談・セッション等）は著者と読者との間で行われるものであり、その過程や結果について運営は責任を負いません。</li>
+            <li>掲載情報に変更があった場合は、速やかに運営までご連絡ください。</li>
+          </ul>
+
+          <h3>2. 読者の方へ</h3>
+
+          <h4>本の読み方・受け取り方</h4>
+          <ul>
+            <li>当館に並ぶ本は、著者個人の経験と見解を綴ったものです。書かれている内容は一般的な情報提供であり、医療・法律・投資などの専門的な助言に代わるものではありません。</li>
+            <li>本の内容を実践される場合は、ご自身の判断と責任のもとでお願いします。体調や金銭に関わることは、必要に応じて専門家にご相談ください。</li>
+            <li>著者への相談・お問い合わせは、各著者ページのリンクから直接お願いします。相談の内容や条件は著者によって異なります。</li>
+          </ul>
+
+          <h4>感想・応援メッセージについて</h4>
+          <p>当館の感想欄は、著者への感想と応援のための場所です。次の投稿はお控えください。該当する投稿は、運営の判断で表示しない・削除することがあります。</p>
+          <ul>
+            <li>誹謗中傷、差別的・攻撃的な表現</li>
+            <li>宣伝・勧誘・スパム・無関係なリンクの貼り付け</li>
+            <li>他人の個人情報の書き込み</li>
+            <li>なりすまし</li>
+          </ul>
+
+          <h3>3. 知的財産権について</h3>
+          <ul>
+            <li>各書籍の著作権は、それぞれの著者に帰属します。</li>
+            <li>本の内容（文章・画像など）を、著者の許可なく転載・複製・再配布することはできません。シェアをするときは、本の紹介リンクをご利用ください。</li>
+          </ul>
+
+          <h3>4. 免責事項</h3>
+          <ul>
+            <li>運営は、掲載されている本や情報の正確性・完全性・有用性を保証するものではありません。</li>
+            <li>当館の利用や、著者とのやり取りによって生じたトラブル・損害について、運営は責任を負いかねます。</li>
+            <li>外部サイト（著者の公式LINEや相談ページなど）へのリンク先での取り扱いは、各リンク先の規約・方針に従ってください。</li>
+          </ul>
+
+          <h3>5. 規約の変更</h3>
+          <p>本規約は、必要に応じて予告なく変更することがあります。変更後の規約は、当館に掲載した時点で効力を持つものとします。</p>
+
+          <h3>6. お問い合わせ</h3>
+          <p>規約や掲載についてのご相談は、運営（工藤 健）までご連絡ください。<br />公式LINE：<a href="https://lin.ee/Ya2nyIu" target="_blank" rel="noopener">https://lin.ee/Ya2nyIu</a></p>
+        </div>
       </div>
     </div>
 
@@ -1354,15 +1456,29 @@
       });
 
       /* ============ モーダル開閉 ============ */
+      var termsOverlay = document.getElementById("terms-overlay");
+      function openTerms() {
+        closeAll();
+        termsOverlay.classList.add("open");
+        document.body.style.overflow = "hidden";
+        var sheet = termsOverlay.querySelector(".sheet");
+        if (sheet) sheet.scrollTop = 0;
+      }
       function closeAll() {
         detailOverlay.classList.remove("open");
         readerOverlay.classList.remove("open");
         authorOverlay.classList.remove("open");
+        if (termsOverlay) termsOverlay.classList.remove("open");
         document.body.style.overflow = "";
       }
-      [detailOverlay, readerOverlay, authorOverlay].forEach(function (ov) {
+      [detailOverlay, readerOverlay, authorOverlay, termsOverlay].forEach(function (ov) {
+        if (!ov) return;
         ov.addEventListener("click", function (e) { if (e.target === ov) closeAll(); });
-        ov.querySelector("[data-close]").addEventListener("click", closeAll);
+        var closeBtn = ov.querySelector("[data-close]");
+        if (closeBtn) closeBtn.addEventListener("click", closeAll);
+      });
+      document.querySelectorAll("[data-open-terms]").forEach(function (el) {
+        el.addEventListener("click", function (e) { e.preventDefault(); openTerms(); });
       });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") closeAll();
