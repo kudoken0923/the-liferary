@@ -446,6 +446,10 @@
       .comment-form input:focus, .comment-form textarea:focus, .comment-form select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
       .form-err { display: none; font-size: .82rem; color: #b23a48; margin: 0; }
       .form-err.show { display: block; }
+      .ex-label { font-size: .8rem; color: var(--muted); margin: 0 0 8px; }
+      .ex-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+      .ex-chip { font: inherit; font-size: .82rem; padding: 6px 13px; min-height: 34px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg-soft); color: var(--ink-soft); cursor: pointer; transition: border-color .15s, color .15s; }
+      .ex-chip:hover { border-color: var(--gold); color: var(--ink); }
     </style>
   </head>
   <body>
@@ -515,7 +519,7 @@
       <section class="voices-section" id="voices-section" aria-label="読者の声">
         <div class="voices-head">
           <h2>読者の声</h2>
-          <p>読んだ人の感想は、各本の詳細ページにも載せられます。</p>
+          <p>一言の感想や応援メッセージも大歓迎。各本のページから気軽に送れます。</p>
         </div>
         <div class="voices-grid" id="voices-grid"></div>
         <p style="font-size:.78rem;color:var(--muted);margin-top:12px">※読者の感想は、運営が内容を確認してから掲載しています。</p>
@@ -818,29 +822,28 @@
       }
       function commentsHTML(book) {
         var list = allReviews(book.id);
-        if (!list.length) return '<p style="color:var(--muted);font-size:.88rem;margin:0">まだ感想はありません。最初の感想をお寄せください。</p>';
+        if (!list.length) return '<p style="color:var(--muted);font-size:.88rem;margin:0">まだ感想はありません。最初の一言、待ってます。</p>';
         return '<div class="comment-list">' + list.map(function (r) {
           return '<article class="comment' + (r.mine ? " is-mine" : "") + '">' +
-            '<div class="comment-head"><b>' + esc(r.name) + '</b><span>' + esc(r.attr || "") + '</span>' + starsHTML(r.stars || 5) + (r.mine ? '<span style="color:var(--gold);font-weight:700">いま投稿した感想</span>' : '') + '</div>' +
+            '<div class="comment-head"><b>' + esc(r.name) + '</b>' + (r.mine ? '<span style="color:var(--gold);font-weight:700">あなたのメッセージ</span>' : '') + '</div>' +
             '<p>' + esc(r.text) + '</p>' +
-            (r.pickup ? '<span class="pickup">心に残ったところ：' + esc(r.pickup) + '</span>' : '') +
           '</article>';
         }).join("") + '</div>';
       }
+      var COMMENT_EXAMPLES = ["心に響きました！", "私も同じ経験があります", "応援しています！", "元気をもらいました", "続きが気になります"];
       function commentFormHTML(book) {
         return '<form class="comment-form" id="comment-form" data-book="' + book.id + '">' +
-          '<h3>この本の感想を載せる</h3>' +
-          '<p class="f-note">投稿した感想は、運営が内容を確認してから掲載します。</p>' +
-          '<div class="form-grid two">' +
-            '<input name="cname" type="text" placeholder="お名前・ニックネーム（例：Mさん）" maxlength="30" />' +
-            '<input name="cattr" type="text" placeholder="年代・お仕事など（任意／例：40代・コーチ）" maxlength="40" />' +
-          '</div>' +
-          '<div class="form-grid" style="margin-top:10px">' +
-            '<select name="cstars" aria-label="おすすめ度"><option value="5">おすすめ度 ★★★★★</option><option value="4">おすすめ度 ★★★★☆</option><option value="3">おすすめ度 ★★★☆☆</option></select>' +
-            '<textarea name="ctext" placeholder="読んで感じたこと、心に残った一文や場面を教えてください" maxlength="500" required></textarea>' +
-            '<input name="cpickup" type="text" placeholder="心に残ったところ（任意／例：第1章の一文）" maxlength="60" />' +
-            '<p class="form-err" id="comment-err">感想の本文を入力してください。</p>' +
-            '<div><button class="btn btn-primary" type="submit">感想を投稿する</button></div>' +
+          '<h3>感想・応援メッセージを送る</h3>' +
+          '<p class="f-note">しっかり書かなくて大丈夫。一言だけでも、著者さんの大きな励みになります。名前はニックネームでも、空欄でもOKです。</p>' +
+          '<p class="ex-label">たとえば、こんな一言でも（タップすると入力できます）</p>' +
+          '<div class="ex-chips">' + COMMENT_EXAMPLES.map(function (ex) {
+            return '<button type="button" class="ex-chip" data-example="' + esc(ex) + '">' + esc(ex) + '</button>';
+          }).join("") + '</div>' +
+          '<div class="form-grid">' +
+            '<textarea name="ctext" placeholder="一言でも、長文でも。感じたことをそのままどうぞ" maxlength="500" required></textarea>' +
+            '<input name="cname" type="text" placeholder="名前・ニックネーム（任意）" maxlength="30" />' +
+            '<p class="form-err" id="comment-err">メッセージを入力してください。</p>' +
+            '<div><button class="btn btn-primary" type="submit">送る</button></div>' +
           '</div></form>';
       }
 
@@ -1136,7 +1139,7 @@
           '</div>' +
           '<p class="desc">' + esc(b.desc) + '</p>' +
           '<div class="kw-row">' + b.keywords.map(function (k) { return '<span class="kw">' + esc(k) + '</span>'; }).join("") + '</div>' +
-          '<p class="section-label">読者の声（' + allReviews(b.id).length + '件）</p>' +
+          '<p class="section-label">感想・応援メッセージ（' + allReviews(b.id).length + '件）</p>' +
           '<div id="detail-comments">' + commentsHTML(b) + '</div>' +
           commentFormHTML(b) +
           '<div class="profile-card">' +
@@ -1149,6 +1152,7 @@
             (b.pdfUrl ? '<a class="btn btn-primary" href="' + b.pdfUrl + '" target="_blank" rel="noopener">本のページを開く</a>' : '') +
             '<button class="btn ' + (b.pdfUrl ? "btn-ghost" : "btn-primary") + '" data-read="' + b.id + '">試し読みをする</button>' +
             '<button class="btn btn-ghost' + (on ? " on" : "") + '" data-favtoggle="' + b.id + '">' + (on ? "♥ お気に入り済み" : "♡ お気に入りに追加") + '</button>' +
+            '<button class="btn btn-ghost" data-share="' + b.id + '">この本をシェアする</button>' +
           '</div>' +
           (b.pdfUrl
             ? '<p class="trial-note">「本のページを開く」を押すと、Googleドライブでこの本のPDFが開きます。</p>'
@@ -1169,10 +1173,7 @@
         if (err) err.classList.remove("show");
         var entry = {
           name: String(fd.get("cname") || "").trim() || "読者さん",
-          attr: String(fd.get("cattr") || "").trim(),
-          stars: parseInt(fd.get("cstars"), 10) || 5,
           text: text,
-          pickup: String(fd.get("cpickup") || "").trim(),
           mine: true
         };
         if (!userComments[book.id]) userComments[book.id] = [];
@@ -1182,10 +1183,48 @@
         var wrap = document.getElementById("detail-comments");
         if (wrap) wrap.innerHTML = commentsHTML(book);
         e.target.reset();
-        showToast("感想ありがとうございます。運営が内容を確認してから掲載します。");
+        showToast("ありがとうございます！メッセージを受け付けました。運営が確認してから掲載します。");
       });
 
+      /* ============ この本をシェア（リンクをコピー） ============ */
+      function copyText(text, done) {
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (err) {}
+          document.body.removeChild(ta);
+          done();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else { fallback(); }
+      }
+      function shareBook(id) {
+        var b = findBook(id);
+        if (!b) return;
+        var url = "https://kudoken0923.github.io/the-liferary/#book=" + encodeURIComponent(id);
+        copyText(url, function () {
+          showToast("リンクをコピーしました。LINEやSNSに貼ってシェアできます。");
+        });
+      }
+
       detailBody.addEventListener("click", function (e) {
+        var ex = e.target.closest("[data-example]");
+        if (ex) {
+          var form = document.getElementById("comment-form");
+          var ta = form ? form.querySelector("textarea[name='ctext']") : null;
+          if (ta) {
+            ta.value = ta.value.trim() ? ta.value.replace(/\s+$/, "") + " " + ex.dataset.example : ex.dataset.example;
+            ta.focus();
+          }
+          return;
+        }
+        var sh = e.target.closest("[data-share]");
+        if (sh) { shareBook(sh.dataset.share); return; }
         var read = e.target.closest("[data-read]");
         if (read) { openReader(read.dataset.read); return; }
         var apg = e.target.closest("[data-authorpage]");
@@ -1304,9 +1343,9 @@
         var html = "";
         items.slice(0, 3).forEach(function (it) {
           var b = it.book, r = it.review;
-          html += '<button class="voice-card" data-voicebook="' + b.id + '">' + starsHTML(r.stars || 5) +
+          html += '<button class="voice-card" data-voicebook="' + b.id + '">' +
             '<p class="voice-quote">' + esc(r.text) + '</p>' +
-            '<span class="voice-from"><b>' + esc(r.name) + '</b>｜' + esc(r.attr || "読者") + '</span>' +
+            '<span class="voice-from"><b>' + esc(r.name) + '</b></span>' +
             '<span class="voice-book">『' + esc(b.title) + '』（' + esc(b.author) + '）を読む →</span></button>';
         });
         grid.innerHTML = html;
@@ -1329,6 +1368,9 @@
       buildChips();
       render();
       renderVoices();
+      /* シェアリンク（#book=本のID）で開かれたら、その本の詳細を直接開く */
+      var hashMatch = (location.hash || "").match(/book=([A-Za-z0-9\-]+)/);
+      if (hashMatch && findBook(hashMatch[1])) openDetail(hashMatch[1]);
     </script>
   </body>
 </html>
