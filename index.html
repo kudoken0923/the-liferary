@@ -415,10 +415,24 @@
       .voices-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin-bottom: 6px; }
       .voices-head h2 { font-family: "Shippori Mincho B1", serif; font-size: 1.45rem; font-weight: 800; margin: 0; }
       .voices-head p { margin: 0; color: var(--muted); font-size: .86rem; }
-      .voices-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
-      @media (min-width: 700px) { .voices-grid { grid-template-columns: repeat(3, 1fr); } }
-      .voice-card { text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 20px; cursor: pointer; width: 100%; }
+      .voices-viewport { position: relative; overflow: hidden; margin-top: 16px; border-radius: 18px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3.5%, #000 96.5%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3.5%, #000 96.5%, transparent); }
+      .voices-track { display: flex; gap: 14px; width: max-content; max-width: none; padding: 4px 2px 10px; }
+      .voices-track.is-flowing { animation: voices-flow var(--voices-duration, 42s) linear infinite; }
+      .voices-viewport:hover .voices-track.is-flowing, .voices-viewport:focus-within .voices-track.is-flowing, .voices-track.is-paused { animation-play-state: paused; }
+      @keyframes voices-flow { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      .voices-empty { color: var(--muted); font-size: .92rem; line-height: 1.9; margin: 4px 0 0; max-width: 42em; }
+      .voices-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 2px; }
+      .voices-toggle { font: inherit; font-size: .8rem; font-weight: 700; padding: 6px 16px; min-height: 36px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-soft); cursor: pointer; }
+      .voices-toggle:hover { border-color: var(--accent); color: var(--accent); }
+      .voices-hint { font-size: .78rem; color: var(--muted); }
+      .voices-count { font-size: .78rem; color: var(--muted); margin-left: auto; }
+      .voice-card { text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 20px; cursor: pointer; flex: 0 0 min(82vw, 330px); width: min(82vw, 330px); display: flex; flex-direction: column; }
       .voice-card:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+      .voice-card .voice-book { margin-top: auto; padding-top: 8px; }
+      @media (prefers-reduced-motion: reduce) {
+        .voices-track.is-flowing { animation: none; }
+        .voices-viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scrollbar-width: thin; }
+      }
       .voice-quote { font-family: "Shippori Mincho B1", serif; font-size: .98rem; line-height: 1.85; margin: 0 0 14px; }
       .voice-quote::before { content: "「"; color: var(--gold); }
       .voice-quote::after { content: "」"; color: var(--gold); }
@@ -521,7 +535,14 @@
           <h2>読者の声</h2>
           <p>一言の感想や応援メッセージも大歓迎。各本のページから気軽に送れます。</p>
         </div>
-        <div class="voices-grid" id="voices-grid"></div>
+        <div class="voices-viewport" id="voices-viewport">
+          <div class="voices-track" id="voices-grid"></div>
+        </div>
+        <div class="voices-controls" id="voices-controls" hidden>
+          <button class="voices-toggle" id="voices-toggle" type="button" aria-label="読者の声のスライドを一時停止">一時停止</button>
+          <span class="voices-hint">カードに触れると止まります。タップでその本のページが開きます。</span>
+          <span class="voices-count" id="voices-count"></span>
+        </div>
         <p style="font-size:.78rem;color:var(--muted);margin-top:12px">※読者の感想は、運営が内容を確認してから掲載しています。</p>
       </section>
 
@@ -810,7 +831,36 @@
       };
 
       /* ============ 読者の声 ============ */
-      var REVIEWS = {};
+      /* サイトに組み込まれた声（初期表示）。後から読者が投稿した声と一緒に表示・スライドされる */
+      var REVIEWS = {
+        "jibun-mo-shiawase-ni-naru-ikikata": [
+          { name: "工藤 健", text: "周りの人を大切にしながら、自分の幸せもあきらめない。その両立を、比嘉さんの言葉は優しく教えてくれます。自分を信じることが、こんなにも人を温かくするんだと気づかされる一冊です。同じように悩む方に、届きますように。" }
+        ],
+        "shukyaku-wo-ganbaranai": [
+          { name: "工藤 健", text: "頑張って集めるのではなく、選ばれ続ける。中野さんの実践から生まれた言葉には、現場の説得力があります。集客に疲れたフリーランスや個人事業主の方にこそ、読んでほしい一冊です。応援しています！" }
+        ],
+        "naze-ganbattemo-kurushii": [
+          { name: "工藤 健", text: "頑張っているのに苦しい。その理由を、心の仕組みから静かにほどいてくれる一冊です。自分を責めてしまう夜に、そっと寄り添ってくれるはず。SASUKEさんの言葉が、必要な人に届きますように。" }
+        ],
+        "taisetsu-na-hito-tame-ni": [
+          { name: "工藤 健", text: "大切な人を優先するあまり、自分を後回しにしてきた人へ。黒矢さんの本は、「自分も大切にしていい」と背中を押してくれます。ブッダの教えと心理学の視点が、優しく重なる一冊です。" }
+        ],
+        "ureru-hito-imadake": [
+          { name: "工藤 健", text: "「今だけ」の力は、煽りではなく誠実さのために使うもの。日本人の本能に根ざしたクロージングの心理学を、現場目線でまとめました。売り込むのではなく、選ばれる決断を後押ししたい方へ。" }
+        ],
+        "okane-no-sennou": [
+          { name: "工藤 健", text: "月収の壁は、スキルよりも先に「お金の価値観」が作っていることが多い。この本では、その洗脳の正体と外し方を言語化しました。収入を上げたいのにブレーキがかかる方に、読んでほしい一冊です。" }
+        ],
+        "shunkan-rapport-kakumei": [
+          { name: "工藤 健", text: "信頼は、最初の7秒で決まる。メラビアンの法則をもとに、初対面で心を掴む非言語の技術を科学的にまとめました。無料相談や初回面談で「いい人」で終わってしまう方の力になれば嬉しいです。" }
+        ],
+        "ureru-hito-shukyaku": [
+          { name: "工藤 健", text: "1万回以上の営業現場からたどり着いた、「売り込まずに選ばれる」セールスの教科書です。集客を頑張るほど苦しくなる仕組みを手放し、信頼で選ばれる流れを作りたい方へ。僕のセールス論の原点が、ここにあります。" }
+        ],
+        "jinsei-no-hyokajiku": [
+          { name: "工藤 健", text: "頑張っても満たされないのは、他人の評価軸で生きているからかもしれません。自分の評価軸を取り戻すための一冊です。成果を追う日々に疲れたとき、立ち止まって読んでほしい本です。" }
+        ]
+      };
       var userComments = {}; /* このページを開いている間に投稿されたコメント */
       function allReviews(bookId) {
         return (userComments[bookId] || []).concat(REVIEWS[bookId] || []);
@@ -1336,20 +1386,56 @@
           (REVIEWS[b.id] || []).forEach(function (r) { items.push({ book: b, review: r }); });
         });
         var grid = document.getElementById("voices-grid");
+        var controls = document.getElementById("voices-controls");
+        var countEl = document.getElementById("voices-count");
+        var toggleBtn = document.getElementById("voices-toggle");
         if (!items.length) {
-          grid.innerHTML = '<p style="grid-column:1/-1;color:var(--muted);font-size:.92rem;line-height:1.9;margin:4px 0 0">まだ読者の声は届いていません。読んだ感想は、各本の詳細ページからお寄せいただけます。最初の声をお待ちしています。</p>';
+          grid.classList.remove("is-flowing", "is-paused");
+          grid.style.removeProperty("--voices-duration");
+          grid.innerHTML = '<p class="voices-empty">まだ読者の声は届いていません。読んだ感想は、各本の詳細ページからお寄せいただけます。最初の声をお待ちしています。</p>';
+          controls.hidden = true;
           return;
         }
-        var html = "";
-        items.slice(0, 3).forEach(function (it) {
+        function cardHTML(it, isDup) {
           var b = it.book, r = it.review;
-          html += '<button class="voice-card" data-voicebook="' + b.id + '">' +
+          return '<button class="voice-card" data-voicebook="' + b.id + '"' + (isDup ? ' aria-hidden="true" tabindex="-1"' : '') + '>' +
             '<p class="voice-quote">' + esc(r.text) + '</p>' +
             '<span class="voice-from"><b>' + esc(r.name) + '</b></span>' +
             '<span class="voice-book">『' + esc(b.title) + '』（' + esc(b.author) + '）を読む →</span></button>';
-        });
+        }
+        /* 1件だけのときは流さず、そのまま表示 */
+        if (items.length === 1) {
+          grid.classList.remove("is-flowing", "is-paused");
+          grid.style.removeProperty("--voices-duration");
+          grid.innerHTML = cardHTML(items[0], false);
+          controls.hidden = true;
+          return;
+        }
+        /* 流れる幅を確保するため、半分側が画面幅を超えるまで声を繰り返し、全体を2セットにして無限ループさせる */
+        var half = items.slice();
+        while (half.length < 4) half = half.concat(items);
+        var html = "";
+        half.forEach(function (it) { html += cardHTML(it, false); });
+        half.forEach(function (it) { html += cardHTML(it, true); });
         grid.innerHTML = html;
+        grid.classList.remove("is-paused");
+        grid.style.setProperty("--voices-duration", Math.max(24, half.length * 7) + "s");
+        /* アニメーションを先頭から再生し直す */
+        grid.classList.remove("is-flowing");
+        void grid.offsetWidth;
+        grid.classList.add("is-flowing");
+        countEl.textContent = "全" + items.length + "件の声";
+        toggleBtn.textContent = "一時停止";
+        toggleBtn.setAttribute("aria-label", "読者の声のスライドを一時停止");
+        controls.hidden = false;
       }
+      document.getElementById("voices-toggle").addEventListener("click", function () {
+        var grid = document.getElementById("voices-grid");
+        var btn = document.getElementById("voices-toggle");
+        var paused = grid.classList.toggle("is-paused");
+        btn.textContent = paused ? "再生する" : "一時停止";
+        btn.setAttribute("aria-label", paused ? "読者の声のスライドを再生" : "読者の声のスライドを一時停止");
+      });
       document.getElementById("voices-grid").addEventListener("click", function (e) {
         var c = e.target.closest("[data-voicebook]");
         if (c) openDetail(c.dataset.voicebook);
