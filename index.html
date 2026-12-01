@@ -416,6 +416,24 @@
       .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
       .btn-line { background: #06c755; border-color: #06c755; color: #fff; }
       .btn-gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+      /* 目立つシェアボタン（塗り・大きめ） */
+      .btn-share-prominent {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        width: 100%;
+        font: inherit; font-size: 1.02rem; font-weight: 900; letter-spacing: .02em;
+        padding: 14px 26px; min-height: 56px;
+        color: #fff; background: var(--gold); border: 2px solid var(--gold);
+        border-radius: 999px; cursor: pointer;
+        box-shadow: 0 8px 20px color-mix(in srgb, var(--gold) 45%, transparent);
+        transition: filter .15s ease;
+      }
+      .btn-share-prominent:hover { filter: brightness(1.08); }
+      .btn-share-prominent:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+      .btn-share-prominent svg { width: 20px; height: 20px; flex-shrink: 0; }
+      @media (prefers-color-scheme: dark) { .btn-share-prominent { color: #221806; } }
+      .share-hero { margin: 18px 0 2px; }
+      .share-under-name { margin-top: 14px; }
+      .detail-actions .btn-share-prominent { flex: 1 1 100%; order: -1; }
       .author-books { display: grid; gap: 10px; }
       .author-book-row { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px 10px 10px; cursor: pointer; }
       .author-book-row:hover { border-color: var(--accent); }
@@ -1241,6 +1259,7 @@
         var bs = booksByAuthor(name);
         authorBody.innerHTML =
           '<div class="profile-head">' + avatarHTML(name, "avatar-lg") + '<div><div class="p-name">' + esc(name) + '</div>' + (p.role ? '<div class="p-role">' + esc(p.role) + '</div>' : '') + '</div></div>' +
+          '<button class="btn-share-prominent share-under-name" data-shareauthor="' + esc(name) + '">' + SHARE_ICON + '著者ページをシェアする</button>' +
           (p.catch ? '<p class="profile-catch">' + esc(p.catch) + '</p>' : '') +
           (p.bio ? '<p class="profile-bio">' + esc(p.bio) + '</p>' : '') +
           '<p class="section-label">著書</p><div class="author-books">' + bs.map(function (b) {
@@ -1249,8 +1268,7 @@
           (p.service
             ? '<p class="section-label">著者からのご案内</p>' +
               '<div class="service-box"><div class="s-name">' + esc(p.service.name) + '</div><div class="s-desc">' + esc(p.service.desc) + '</div>' +
-              '<div class="cta-row">' + consultHTML(name, "btn-primary") + lineHTML(name) + '</div></div>' +
-              '<p class="trial-note">著者本人がこのページのリンクをSNSでシェアすると、読者が図書館全体にも流れてくる導線になります。</p>'
+              '<div class="cta-row">' + consultHTML(name, "btn-primary") + lineHTML(name) + '</div></div>'
             : '');
         closeAll();
         authorOverlay.classList.add("open");
@@ -1261,6 +1279,8 @@
       authorBody.addEventListener("click", function (e) {
         var ob = e.target.closest("[data-openbook]");
         if (ob) { openDetail(ob.dataset.openbook); return; }
+        var sa = e.target.closest("[data-shareauthor]");
+        if (sa) { shareAuthor(sa.dataset.shareauthor); return; }
         handleCTA(e);
       });
 
@@ -1284,6 +1304,7 @@
             '<p class="detail-sub">' + esc(b.subtitle) + '</p>' +
             '<p class="detail-author">著者：<b>' + esc(b.author) + '</b></p>' +
           '</div></div>' +
+          '<div class="share-hero"><button class="btn-share-prominent" data-share="' + b.id + '">' + SHARE_ICON + 'この本をシェアする</button></div>' +
           '<div class="meta-table">' +
             '<div class="meta-cell"><span>ページ数</span><b>' + b.pages + 'ページ</b></div>' +
             '<div class="meta-cell"><span>公開日</span><b>' + formatDate(b.date) + '</b></div>' +
@@ -1296,6 +1317,7 @@
           commentFormHTML(b) +
           '<div class="profile-card">' +
             '<div class="profile-head">' + avatarHTML(b.author, "avatar-md") + '<div><div class="p-name">' + esc(b.author) + '</div>' + (ap.role ? '<div class="p-role">' + esc(ap.role) + '</div>' : '') + '</div></div>' +
+            '<button class="btn-share-prominent share-under-name" data-share="' + b.id + '">' + SHARE_ICON + 'この本をシェアする</button>' +
             (ap.catch ? '<p class="profile-catch">' + esc(ap.catch) + '</p>' : '') +
             (ap.bio ? '<p class="profile-bio">' + esc(ap.bio) + '</p>' : '') +
             '<div class="cta-row">' + consultHTML(b.author, "btn-primary") + '<button class="btn btn-ghost" data-authorpage="' + esc(b.author) + '">著者のページを見る</button></div>' +
@@ -1304,7 +1326,7 @@
             (b.pdfUrl ? '<a class="btn btn-primary" href="' + b.pdfUrl + '" target="_blank" rel="noopener">本のページを開く</a>' : '') +
             '<button class="btn ' + (b.pdfUrl ? "btn-ghost" : "btn-primary") + '" data-read="' + b.id + '">試し読みをする</button>' +
             '<button class="btn btn-ghost' + (on ? " on" : "") + '" data-favtoggle="' + b.id + '">' + (on ? "♥ お気に入り済み" : "♡ お気に入りに追加") + '</button>' +
-            '<button class="btn btn-ghost" data-share="' + b.id + '">この本をシェアする</button>' +
+            '<button class="btn-share-prominent" data-share="' + b.id + '">' + SHARE_ICON + 'この本をシェアする</button>' +
           '</div>' +
           (b.pdfUrl
             ? '<p class="trial-note">「本のページを開く」を押すと、Googleドライブでこの本のPDFが開きます。</p>'
@@ -1355,12 +1377,20 @@
           navigator.clipboard.writeText(text).then(done, fallback);
         } else { fallback(); }
       }
+      var SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
       function shareBook(id) {
         var b = findBook(id);
         if (!b) return;
         var url = "https://kudoken0923.github.io/the-liferary/#book=" + encodeURIComponent(id);
         copyText(url, function () {
           showToast("リンクをコピーしました。LINEやSNSに貼ってシェアできます。");
+        });
+      }
+      function shareAuthor(name) {
+        if (!name) return;
+        var url = "https://kudoken0923.github.io/the-liferary/#author=" + encodeURIComponent(name);
+        copyText(url, function () {
+          showToast("著者ページのリンクをコピーしました。LINEやSNSに貼ってシェアできます。");
         });
       }
 
@@ -1572,7 +1602,17 @@
       renderVoices();
       /* シェアリンク（#book=本のID）で開かれたら、その本の詳細を直接開く */
       var hashMatch = (location.hash || "").match(/book=([A-Za-z0-9\-]+)/);
-      if (hashMatch && findBook(hashMatch[1])) openDetail(hashMatch[1]);
+      if (hashMatch && findBook(hashMatch[1])) {
+        openDetail(hashMatch[1]);
+      } else {
+        /* 著者ページのシェアリンク（#author=著者名）で開かれたら、その著者ページを直接開く */
+        var authorMatch = (location.hash || "").match(/author=([^&]+)/);
+        if (authorMatch) {
+          var authorName = "";
+          try { authorName = decodeURIComponent(authorMatch[1]); } catch (err) { authorName = authorMatch[1]; }
+          if (authorName && (AUTHORS[authorName] || booksByAuthor(authorName).length)) openAuthor(authorName);
+        }
+      }
     </script>
   </body>
 </html>
