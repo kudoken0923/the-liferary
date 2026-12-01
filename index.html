@@ -387,6 +387,20 @@
       .btn-ghost.on { background: var(--chip); color: var(--ink-soft); border-color: var(--line); }
       .trial-note { font-size: .78rem; color: var(--muted); margin-top: 14px; }
 
+      /* 詳細ビューのボタン群：スマホでは幅・高さを揃えて整列 */
+      @media (max-width: 640px) {
+        .profile-card .cta-row { flex-direction: column; flex-wrap: nowrap; }
+        .profile-card .cta-row .btn { width: 100%; min-height: 48px; }
+        .detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .detail-actions > :first-child { grid-column: 1 / -1; }
+        .detail-actions > :last-child { grid-column: 1 / -1; }
+        .detail-actions .btn, .detail-actions .btn-share {
+          width: 100%; min-height: 48px; height: 100%;
+          padding-left: 10px; padding-right: 10px;
+          text-align: center;
+        }
+      }
+
       /* リーダー */
       .reader-sheet { max-width: 620px; }
       .reader-head { display: flex; align-items: baseline; gap: 12px; padding-right: 46px; }
@@ -671,7 +685,8 @@
         <svg class="sprig sprig-tr" viewBox="0 0 120 90" fill="none" aria-hidden="true"><path d="M8 82 C 40 60, 78 34, 112 10" stroke="#7d9b84" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="64" r="9" fill="#8fae94"/><circle cx="36" cy="76" r="7.5" fill="#7d9b84" opacity=".75"/><circle cx="45" cy="52" r="11" fill="#8fae94"/><circle cx="57" cy="60" r="8.5" fill="#7d9b84" opacity=".7"/><circle cx="64" cy="41" r="10" fill="#8fae94"/><circle cx="78" cy="45" r="8" fill="#7d9b84" opacity=".75"/><circle cx="82" cy="29" r="10.5" fill="#8fae94"/><circle cx="95" cy="31" r="7" fill="#7d9b84" opacity=".7"/><circle cx="100" cy="17" r="8.5" fill="#8fae94"/></svg>
         <div class="crane-divider" aria-hidden="true"><svg viewBox="0 0 48 36" fill="none"><path d="M24 20 L7 3 L17 23 Z" fill="#dcb95e"/><path d="M24 20 L41 2 L31 23 Z" fill="#c69a3f"/><path d="M17 23 L31 23 L24 33 Z" fill="#a87f27"/><path d="M31 23 L43 13 L36 27 Z" fill="#dcb95e"/><path d="M17 23 L6 28 L16 30 Z" fill="#c69a3f"/></svg></div>
         <p class="f-title">THE LIFERARY｜著者たちの人生図書館</p>
-        <p>ここに並ぶ書籍は、著者のPDFが表紙とともに並び、誰でもその場で読めるようになっています。各著者のページからは、著書の一覧と著者への相談・公式LINEへ進めます。読者の感想は各本の詳細ページに掲載でき、トップの「読者の声」にもピックアップされます。電子書籍を作って掲載したい方は、主催・工藤健の公式LINE（<a href="https://lin.ee/Ya2nyIu" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">https://lin.ee/Ya2nyIu</a>）からご相談ください。</p>
+        <p>一冊一冊に、著者の人生が詰まっています。うまくいった話だけではありません。悩んで、迷って、それでも前に進んできた人の記録です。あなたの経験も、きっと誰かの力になります。この図書館が、本と人、人と人をつなぐ場所になりますように。</p>
+        <p>電子書籍を作って掲載したい方は、主催・工藤健の公式LINE（<a href="https://lin.ee/Ya2nyIu" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">https://lin.ee/Ya2nyIu</a>）からご相談ください。</p>
         <div class="footer-links">
           <button type="button" class="footer-link-btn" data-open-terms>掲載・利用規約</button>
         </div>
@@ -1038,7 +1053,7 @@
           '</article>';
         }).join("") + '</div>';
       }
-      var COMMENT_EXAMPLES = ["心に響きました！", "私も同じ経験があります", "応援しています！", "元気をもらいました", "続きが気になります", "勉強になりました！", "友達にも勧めます！", "仕事に活かせそうです！", "明日から実践してみます！", "考え方が変わりました！"];
+      var COMMENT_EXAMPLES = ["心に響きました！", "私も同じ経験があります", "応援しています！", "勉強になりました！", "友達にも勧めます！"];
       function commentFormHTML(book) {
         return '<form class="comment-form" id="comment-form" data-book="' + book.id + '">' +
           '<h3>感想・応援メッセージを送る</h3>' +
