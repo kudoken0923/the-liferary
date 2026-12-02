@@ -1064,7 +1064,35 @@
           { name: "工藤 健", text: "頑張っても満たされないのは、他人の評価軸で生きているからかもしれません。自分の評価軸を取り戻すための一冊です。成果を追う日々に疲れたとき、立ち止まって読んでほしい本です。" }
         ]
       };
-      /* 自分が投稿した感想は、運営チェックなしで即時表示し、この端末（localStorage）に保存して次回以降も表示する */
+      /* ============ 感想の保存先（Supabase） ============ */
+      /* 投稿された感想はSupabaseのreviewsテーブルに保存し、みんなの画面に表示する。
+         通信に失敗した場合は、この端末のlocalStorageに保存して表示が残るようにする（フォールバック）。 */
+      var SUPABASE_URL = "https://ioofdmoxxylwunqsmusp.supabase.co";
+      var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlvb2ZkbW94eHlsd3VucXNtdXNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMTc2NjYsImV4cCI6MjExMTc5MzY2Nn0.MVO6h0ueWWcM8afSgjpttAh6OJitK5pT30t1g7LcOlw";
+      var SUPABASE_REVIEWS_URL = SUPABASE_URL + "/rest/v1/reviews";
+      function supabaseHeaders(extra) {
+        var h = { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY };
+        if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+        return h;
+      }
+      /* データベースから取得した感想（book_idごとに、created_at昇順） */
+      var dbReviews = {};
+      /* 自分がデータベースへ投稿した感想の行ID（再読み込み後も「あなたのメッセージ」を付けるため、この端末に保存する） */
+      var MY_IDS_LS_KEY = "liferary-my-review-ids-v1";
+      function loadMyIds() {
+        try {
+          var raw = window.localStorage.getItem(MY_IDS_LS_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(function (x) { return typeof x === "number"; });
+        } catch (err) { return []; }
+      }
+      function saveMyIds() {
+        try { window.localStorage.setItem(MY_IDS_LS_KEY, JSON.stringify(myReviewIds)); } catch (err) {}
+      }
+      var myReviewIds = loadMyIds();
+      function isMyReviewId(id) { return myReviewIds.indexOf(id) >= 0; }
+      /* フォールバック用：通信に失敗したときに、この端末だけに保存された感想 */
       var REVIEWS_LS_KEY = "liferary-my-reviews-v1";
       function loadUserComments() {
         try {
@@ -1101,7 +1129,57 @@
       }
       var userComments = loadUserComments();
       function allReviews(bookId) {
-        return (userComments[bookId] || []).concat(REVIEWS[bookId] || []);
+        return (userComments[bookId] || []).concat(dbReviews[bookId] || []).concat(REVIEWS[bookId] || []);
+      }
+      /* 開いている詳細モーダルの感想欄と件数を、現在のデータで描き直す */
+      var currentDetailId = null;
+      function refreshOpenDetailComments() {
+        if (!currentDetailId) return;
+        var ov = document.getElementById("detail-overlay");
+        if (!ov || !ov.classList.contains("open")) return;
+        var book = findBook(currentDetailId);
+        if (!book) return;
+        var wrap = document.getElementById("detail-comments");
+        if (wrap) wrap.innerHTML = commentsHTML(book);
+        var lbl = document.getElementById("detail-comments-label");
+        if (lbl) lbl.textContent = "感想・応援メッセージ（" + allReviews(book.id).length + "件）";
+      }
+      /* ページ読み込み時：reviewsテーブルから全件をcreated_at昇順で取得して反映する */
+      function fetchDbReviews() {
+        return fetch(SUPABASE_REVIEWS_URL + "?select=id,book_id,name,text,created_at&order=created_at.asc", { headers: supabaseHeaders() })
+          .then(function (res) { if (!res.ok) throw new Error("fetch failed"); return res.json(); })
+          .then(function (rows) {
+            var grouped = {};
+            (rows || []).forEach(function (row) {
+              if (!row || typeof row.text !== "string" || row.text.trim() === "") return;
+              if (!grouped[row.book_id]) grouped[row.book_id] = [];
+              grouped[row.book_id].push({
+                id: row.id,
+                name: typeof row.name === "string" && row.name.trim() !== "" ? row.name : "読者さん",
+                text: row.text,
+                created_at: row.created_at,
+                mine: isMyReviewId(row.id)
+              });
+            });
+            dbReviews = grouped;
+            render();
+            renderVoices();
+            refreshOpenDetailComments();
+          })
+          .catch(function () { /* 取得できない場合は、組み込みの感想と端末保存分のみで表示する */ });
+      }
+      /* 感想をreviewsテーブルへ保存する。成功したら保存された行（ID付き）を返す */
+      function postDbReview(bookId, name, text) {
+        return fetch(SUPABASE_REVIEWS_URL, {
+          method: "POST",
+          headers: supabaseHeaders({ "Content-Type": "application/json", "Prefer": "return=representation" }),
+          body: JSON.stringify({ book_id: bookId, name: name, text: text })
+        }).then(function (res) { if (!res.ok) throw new Error("post failed"); return res.json(); })
+          .then(function (rows) {
+            var row = Array.isArray(rows) ? rows[0] : rows;
+            if (!row || typeof row.id !== "number") throw new Error("no id returned");
+            return row;
+          });
       }
       function starsHTML(n) {
         var s = "";
@@ -1128,7 +1206,7 @@
       function commentFormHTML(book) {
         return '<form class="comment-form" id="comment-form" data-book="' + book.id + '">' +
           '<h3>感想・応援メッセージを送る</h3>' +
-          '<p class="f-note">しっかり書かなくて大丈夫。一言だけでも、著者さんの大きな励みになります。名前はニックネームでも、空欄でもOKです。投稿するとすぐに下の感想欄に表示され、この端末に保存されるので、ページを閉じても残ります。</p>' +
+          '<p class="f-note">しっかり書かなくて大丈夫。一言だけでも、著者さんの大きな励みになります。名前はニックネームでも、空欄でもOKです。投稿すると、すぐにみんなの画面に表示されます。</p>' +
           '<p class="ex-label">たとえば、こんな一言でも（タップすると入力できます）</p>' +
           '<div class="ex-chips">' + COMMENT_EXAMPLES.map(function (ex) {
             return '<button type="button" class="ex-chip" data-example="' + esc(ex) + '">' + esc(ex) + '</button>';
@@ -1137,7 +1215,7 @@
             '<textarea name="ctext" placeholder="一言でも、長文でも。感じたことをそのままどうぞ" maxlength="500" required></textarea>' +
             '<input name="cname" type="text" placeholder="名前・ニックネーム（任意）" maxlength="30" />' +
             '<p class="form-err" id="comment-err">メッセージを入力してください。</p>' +
-            '<div><button class="btn btn-primary" type="submit">送る</button></div>' +
+            '<div><button class="btn btn-primary" type="submit" id="comment-submit">送る</button></div>' +
           '</div></form>';
       }
 
@@ -1417,6 +1495,7 @@
       function openDetail(id) {
         var b = findBook(id);
         if (!b) return;
+        currentDetailId = id;
         authorOverlay.classList.remove("open");
         readerOverlay.classList.remove("open");
         var on = favorites.has(b.id);
@@ -1459,29 +1538,43 @@
       detailBody.addEventListener("submit", function (e) {
         if (e.target.id !== "comment-form") return;
         e.preventDefault();
-        var book = findBook(e.target.dataset.book);
+        var form = e.target;
+        var book = findBook(form.dataset.book);
         if (!book) return;
-        var fd = new FormData(e.target);
+        var fd = new FormData(form);
         var text = String(fd.get("ctext") || "").trim();
         var err = document.getElementById("comment-err");
         if (!text) { if (err) err.classList.add("show"); return; }
         if (err) err.classList.remove("show");
-        var entry = {
-          name: String(fd.get("cname") || "").trim() || "読者さん",
-          text: text,
-          mine: true
-        };
-        if (!userComments[book.id]) userComments[book.id] = [];
-        userComments[book.id].unshift(entry);
-        saveUserComments();
-        render();
-        renderVoices();
-        var wrap = document.getElementById("detail-comments");
-        if (wrap) wrap.innerHTML = commentsHTML(book);
-        var countLabel = document.getElementById("detail-comments-label");
-        if (countLabel) countLabel.textContent = "感想・応援メッセージ（" + allReviews(book.id).length + "件）";
-        e.target.reset();
-        showToast("ありがとうございます！感想を投稿しました。すぐに感想欄に表示されています。");
+        var name = String(fd.get("cname") || "").trim() || "読者さん";
+        var submitBtn = document.getElementById("comment-submit");
+        if (submitBtn && submitBtn.disabled) return;
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "送信中…"; }
+        function finish(savedToDb) {
+          render();
+          renderVoices();
+          refreshOpenDetailComments();
+          form.reset();
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "送る"; }
+          if (savedToDb) {
+            showToast("ありがとうございます！感想を投稿しました。みんなの画面にも表示されます。");
+          } else {
+            showToast("ありがとうございます！感想を投稿しました。この端末に保存して表示しています。");
+          }
+        }
+        postDbReview(book.id, name, text).then(function (row) {
+          /* 保存に成功：その場で感想欄に反映し、自分の投稿として目印を付けられるよう行IDを覚える */
+          if (!dbReviews[book.id]) dbReviews[book.id] = [];
+          dbReviews[book.id].push({ id: row.id, name: name, text: text, created_at: row.created_at, mine: true });
+          if (!isMyReviewId(row.id)) { myReviewIds.push(row.id); saveMyIds(); }
+          finish(true);
+        }).catch(function () {
+          /* 通信に失敗：この端末のlocalStorageに保存して、投稿が消えたように見せない */
+          if (!userComments[book.id]) userComments[book.id] = [];
+          userComments[book.id].unshift({ name: name, text: text, mine: true });
+          saveUserComments();
+          finish(false);
+        });
       });
 
       /* ============ この本をシェア（リンクをコピー） ============ */
@@ -1619,6 +1712,7 @@
         if (sheet) sheet.scrollTop = 0;
       }
       function closeAll() {
+        currentDetailId = null;
         detailOverlay.classList.remove("open");
         readerOverlay.classList.remove("open");
         authorOverlay.classList.remove("open");
@@ -1650,6 +1744,10 @@
           var b = findBook(id);
           if (!b) return;
           userComments[id].forEach(function (r) { items.push({ book: b, review: r }); });
+        });
+        /* みんなが投稿した感想（データベースから取得した分） */
+        BOOKS.forEach(function (b) {
+          (dbReviews[b.id] || []).forEach(function (r) { items.push({ book: b, review: r }); });
         });
         /* 掲載済みの感想 */
         BOOKS.forEach(function (b) {
@@ -1724,6 +1822,8 @@
       buildChips();
       render();
       renderVoices();
+      /* データベースからみんなの感想を取得して反映する（取得できたら本棚・読者の声・開いている詳細を描き直す） */
+      fetchDbReviews();
       /* シェアリンク（#book=本のID）で開かれたら、その本の詳細を直接開く */
       var hashMatch = (location.hash || "").match(/book=([A-Za-z0-9\-]+)/);
       if (hashMatch && findBook(hashMatch[1])) {
