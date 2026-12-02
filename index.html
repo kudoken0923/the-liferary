@@ -531,6 +531,7 @@
       .comment-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .8rem; color: var(--muted); margin-bottom: 5px; }
       .comment-head b { color: var(--ink); font-size: .88rem; }
       .comment p { margin: 0; font-size: .92rem; line-height: 1.8; color: var(--ink-soft); }
+      .comment p + p { margin-top: .9em; }
       .comment .pickup { display: inline-block; margin-top: 8px; font-size: .76rem; background: var(--chip); border-radius: 999px; padding: 3px 10px; color: var(--ink-soft); }
       .comment-form { margin-top: 18px; border: 1.5px dashed var(--line); border-radius: 14px; padding: 18px; }
       .comment-form h3 { margin: 0 0 4px; font-size: .98rem; font-weight: 900; }
@@ -629,7 +630,6 @@
           <span class="voices-hint">カードに触れると止まります。タップでその本のページが開きます。</span>
           <span class="voices-count" id="voices-count"></span>
         </div>
-        <p style="font-size:.78rem;color:var(--muted);margin-top:12px">※読者の感想は、運営が内容を確認してから掲載しています。</p>
       </section>
 
       <section class="join-section ornament" id="join" aria-label="電子書籍を作って載せたい方へ">
@@ -766,7 +766,7 @@
           </ul>
 
           <h4>感想・応援メッセージについて</h4>
-          <p>当館の感想欄は、著者への感想と応援のための場所です。次の投稿はお控えください。該当する投稿は、運営の判断で表示しない・削除することがあります。</p>
+          <p>当館の感想欄は、著者への感想と応援のための場所です。投稿した感想は、そのまま感想欄に表示されます。次の投稿はお控えください。</p>
           <ul>
             <li>誹謗中傷、差別的・攻撃的な表現</li>
             <li>宣伝・勧誘・スパム・無関係なリンクの貼り付け</li>
@@ -1033,6 +1033,9 @@
       /* ============ 読者の声 ============ */
       /* サイトに組み込まれた声（初期表示）。後から読者が投稿した声と一緒に表示・スライドされる */
       var REVIEWS = {
+        "watashi-niwa-nanimonai": [
+          { name: "工藤 健", text: "読み終えたとき、これまでの自分の人生が少し愛おしく感じられました。\n\n特に印象に残ったのは、自分では当たり前だと思っていることの中にも、自分らしさや魅力が隠れているということ。\n\n何かを極めることや、立派な実績を残すことだけが人生の価値ではなく、途中でやめたことや、うまくいかなかった経験にも意味があるんだと気づかされました。\n\n著者の飾らない等身大のエピソードも親しみやすく、優しく語りかけてもらっているような感覚で読み進められました。\n\n何か新しいことを始めなきゃと焦るのではなく、まずは自分の中にあるものを大切にしてみようと思います。\n\nこれからの人生で、まだ知らない自分に出会えるかもしれない。そんなワクワクした気持ちにさせてくれる、温かい一冊でした。\n\n特に、自分には取り柄がないと思っている方、仕事や子育てに追われて自分のやりたいことが分からなくなっている方、これからの人生をもっと自分らしく楽しみたいと思っている方に、ぜひ読んでいただきたい一冊です。" }
+        ],
         "jibun-mo-shiawase-ni-naru-ikikata": [
           { name: "工藤 健", text: "周りの人を大切にしながら、自分の幸せもあきらめない。その両立を、比嘉さんの言葉は優しく教えてくれます。自分を信じることが、こんなにも人を温かくするんだと気づかされる一冊です。同じように悩む方に、届きますように。" }
         ],
@@ -1070,13 +1073,19 @@
         for (var i = 0; i < 5; i++) s += i < n ? "★" : "☆";
         return '<span class="stars" aria-label="5点中' + n + '点">' + s + '</span>';
       }
+      /* 感想文は段落（改行）ごとに <p> に分けて表示する */
+      function parasHTML(text) {
+        return String(text).split(/\n+/).filter(function (s) { return s.trim() !== ""; }).map(function (s) {
+          return '<p>' + esc(s) + '</p>';
+        }).join("");
+      }
       function commentsHTML(book) {
         var list = allReviews(book.id);
         if (!list.length) return '<p style="color:var(--muted);font-size:.88rem;margin:0">まだ感想はありません。最初の一言、待ってます。</p>';
         return '<div class="comment-list">' + list.map(function (r) {
           return '<article class="comment' + (r.mine ? " is-mine" : "") + '">' +
             '<div class="comment-head"><b>' + esc(r.name) + '</b>' + (r.mine ? '<span style="color:var(--gold);font-weight:700">あなたのメッセージ</span>' : '') + '</div>' +
-            '<p>' + esc(r.text) + '</p>' +
+            parasHTML(r.text) +
           '</article>';
         }).join("") + '</div>';
       }
@@ -1434,7 +1443,7 @@
         var wrap = document.getElementById("detail-comments");
         if (wrap) wrap.innerHTML = commentsHTML(book);
         e.target.reset();
-        showToast("ありがとうございます！メッセージを受け付けました。運営が確認してから掲載します。");
+        showToast("ありがとうございます！メッセージを掲載しました。");
       });
 
       /* ============ この本をシェア（リンクをコピー） ============ */
@@ -1622,7 +1631,7 @@
         function cardHTML(it, isDup) {
           var b = it.book, r = it.review;
           return '<button class="voice-card" data-voicebook="' + b.id + '"' + (isDup ? ' aria-hidden="true" tabindex="-1"' : '') + '>' +
-            '<p class="voice-quote">' + esc(r.text) + '</p>' +
+            '<p class="voice-quote">' + esc(String(r.text).split(/\n+/)[0]) + '</p>' +
             '<span class="voice-from"><b>' + esc(r.name) + '</b></span>' +
             '<span class="voice-book">『' + esc(b.title) + '』（' + esc(b.author) + '）を読む →</span></button>';
         }
