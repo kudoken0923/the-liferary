@@ -478,6 +478,8 @@
       .btn-share svg { width: 16px; height: 16px; flex-shrink: 0; }
       @media (prefers-color-scheme: dark) { .btn-share { color: var(--gold); } }
       .share-hero { margin: 14px 0 2px; }
+      .detail-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 2px; }
+      .detail-top-actions .btn { padding: 9px 22px; min-height: 42px; font-size: .92rem; }
       .share-under-name { margin-top: 12px; }
       .author-books { display: grid; gap: 10px; }
       .author-book-row { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px 10px 10px; cursor: pointer; }
@@ -1382,7 +1384,10 @@
             '<p class="detail-sub">' + esc(b.subtitle) + '</p>' +
             '<p class="detail-author">著者：<b>' + esc(b.author) + '</b></p>' +
           '</div></div>' +
-          '<div class="share-hero"><button class="btn-share" data-share="' + b.id + '">' + SHARE_ICON + 'この本をシェアする</button></div>' +
+          '<div class="detail-top-actions">' +
+            (b.pdfUrl ? '<a class="btn btn-primary" href="' + b.pdfUrl + '" target="_blank" rel="noopener">本のページを開く</a>' : '') +
+            '<button class="btn-share" data-share="' + b.id + '">' + SHARE_ICON + 'この本をシェアする</button>' +
+          '</div>' +
           '<div class="meta-table">' +
             '<div class="meta-cell"><span>ページ数</span><b>' + b.pages + 'ページ</b></div>' +
             '<div class="meta-cell"><span>公開日</span><b>' + formatDate(b.date) + '</b></div>' +
@@ -1400,10 +1405,8 @@
             '<div class="cta-row">' + consultHTML(b.author, "btn-primary") + '<button class="btn btn-ghost" data-authorpage="' + esc(b.author) + '">著者のページを見る</button></div>' +
           '</div>' +
           '<div class="detail-actions" style="margin-top:22px">' +
-            (b.pdfUrl ? '<a class="btn btn-primary" href="' + b.pdfUrl + '" target="_blank" rel="noopener">本のページを開く</a>' : '') +
             '<button class="btn ' + (b.pdfUrl ? "btn-ghost" : "btn-primary") + '" data-read="' + b.id + '">試し読みをする</button>' +
             '<button class="btn btn-ghost' + (on ? " on" : "") + '" data-favtoggle="' + b.id + '">' + (on ? "♥ お気に入り済み" : "♡ お気に入りに追加") + '</button>' +
-            '<button class="btn-share" data-share="' + b.id + '">' + SHARE_ICON + 'この本をシェアする</button>' +
           '</div>' +
           (b.pdfUrl
             ? '<p class="trial-note">「本のページを開く」を押すと、Googleドライブでこの本のPDFが開きます。</p>'
