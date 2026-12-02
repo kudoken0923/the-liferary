@@ -1064,7 +1064,42 @@
           { name: "工藤 健", text: "頑張っても満たされないのは、他人の評価軸で生きているからかもしれません。自分の評価軸を取り戻すための一冊です。成果を追う日々に疲れたとき、立ち止まって読んでほしい本です。" }
         ]
       };
-      var userComments = {}; /* このページを開いている間に投稿されたコメント */
+      /* 自分が投稿した感想は、運営チェックなしで即時表示し、この端末（localStorage）に保存して次回以降も表示する */
+      var REVIEWS_LS_KEY = "liferary-my-reviews-v1";
+      function loadUserComments() {
+        try {
+          var raw = window.localStorage.getItem(REVIEWS_LS_KEY);
+          if (!raw) return {};
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return {};
+          var out = {};
+          Object.keys(parsed).forEach(function (bookId) {
+            var arr = parsed[bookId];
+            if (!Array.isArray(arr)) return;
+            var clean = arr.filter(function (r) {
+              return r && typeof r.text === "string" && r.text.trim() !== "";
+            }).map(function (r) {
+              return {
+                name: typeof r.name === "string" && r.name.trim() !== "" ? r.name : "読者さん",
+                text: r.text,
+                mine: true
+              };
+            });
+            if (clean.length) out[bookId] = clean;
+          });
+          return out;
+        } catch (err) {
+          return {};
+        }
+      }
+      function saveUserComments() {
+        try {
+          window.localStorage.setItem(REVIEWS_LS_KEY, JSON.stringify(userComments));
+        } catch (err) {
+          /* 保存できない環境（プライベートモード等）では、このページを開いている間の表示のみになる */
+        }
+      }
+      var userComments = loadUserComments();
       function allReviews(bookId) {
         return (userComments[bookId] || []).concat(REVIEWS[bookId] || []);
       }
@@ -1093,7 +1128,7 @@
       function commentFormHTML(book) {
         return '<form class="comment-form" id="comment-form" data-book="' + book.id + '">' +
           '<h3>感想・応援メッセージを送る</h3>' +
-          '<p class="f-note">しっかり書かなくて大丈夫。一言だけでも、著者さんの大きな励みになります。名前はニックネームでも、空欄でもOKです。</p>' +
+          '<p class="f-note">しっかり書かなくて大丈夫。一言だけでも、著者さんの大きな励みになります。名前はニックネームでも、空欄でもOKです。投稿するとすぐに下の感想欄に表示され、この端末に保存されるので、ページを閉じても残ります。</p>' +
           '<p class="ex-label">たとえば、こんな一言でも（タップすると入力できます）</p>' +
           '<div class="ex-chips">' + COMMENT_EXAMPLES.map(function (ex) {
             return '<button type="button" class="ex-chip" data-example="' + esc(ex) + '">' + esc(ex) + '</button>';
@@ -1405,7 +1440,7 @@
           '</div>' +
           '<p class="desc">' + esc(b.desc) + '</p>' +
           '<div class="kw-row">' + b.keywords.map(function (k) { return '<span class="kw">' + esc(k) + '</span>'; }).join("") + '</div>' +
-          '<p class="section-label">感想・応援メッセージ（' + allReviews(b.id).length + '件）</p>' +
+          '<p class="section-label" id="detail-comments-label">感想・応援メッセージ（' + allReviews(b.id).length + '件）</p>' +
           '<div id="detail-comments">' + commentsHTML(b) + '</div>' +
           commentFormHTML(b) +
           '<div class="profile-card">' +
@@ -1438,12 +1473,15 @@
         };
         if (!userComments[book.id]) userComments[book.id] = [];
         userComments[book.id].unshift(entry);
+        saveUserComments();
         render();
         renderVoices();
         var wrap = document.getElementById("detail-comments");
         if (wrap) wrap.innerHTML = commentsHTML(book);
+        var countLabel = document.getElementById("detail-comments-label");
+        if (countLabel) countLabel.textContent = "感想・応援メッセージ（" + allReviews(book.id).length + "件）";
         e.target.reset();
-        showToast("ありがとうございます！メッセージを掲載しました。");
+        showToast("ありがとうございます！感想を投稿しました。すぐに感想欄に表示されています。");
       });
 
       /* ============ この本をシェア（リンクをコピー） ============ */
