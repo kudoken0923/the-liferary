@@ -393,12 +393,12 @@
       @media (max-width: 640px) {
         .profile-card .cta-row { flex-direction: column; flex-wrap: nowrap; }
         .profile-card .cta-row .btn { width: 100%; min-height: 48px; }
-        .detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .detail-actions > :first-child { grid-column: 1 / -1; }
-        .detail-actions > :last-child { grid-column: 1 / -1; }
-        .detail-actions .btn, .detail-actions .btn-share {
+        .detail-top-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+        .detail-top-actions > :first-child { grid-column: 1 / -1; }
+        .detail-top-actions .btn, .detail-top-actions .btn-share {
           width: 100%; min-height: 48px; height: 100%;
-          padding-left: 10px; padding-right: 10px;
+          padding-left: 8px; padding-right: 8px;
+          font-size: .86rem;
           text-align: center;
         }
       }
@@ -1387,6 +1387,7 @@
           '<div class="detail-top-actions">' +
             (b.pdfUrl ? '<a class="btn btn-primary" href="' + b.pdfUrl + '" target="_blank" rel="noopener">本のページを開く</a>' : '') +
             '<button class="btn-share" data-share="' + b.id + '">' + SHARE_ICON + 'この本をシェアする</button>' +
+            '<button class="btn btn-ghost' + (on ? " on" : "") + '" data-favtoggle="' + b.id + '">' + (on ? "♥ お気に入り済み" : "♡ お気に入りに追加") + '</button>' +
           '</div>' +
           '<div class="meta-table">' +
             '<div class="meta-cell"><span>ページ数</span><b>' + b.pages + 'ページ</b></div>' +
@@ -1404,13 +1405,9 @@
             (ap.bio ? '<p class="profile-bio">' + esc(ap.bio) + '</p>' : '') +
             '<div class="cta-row">' + consultHTML(b.author, "btn-primary") + '<button class="btn btn-ghost" data-authorpage="' + esc(b.author) + '">著者のページを見る</button></div>' +
           '</div>' +
-          '<div class="detail-actions" style="margin-top:22px">' +
-            '<button class="btn ' + (b.pdfUrl ? "btn-ghost" : "btn-primary") + '" data-read="' + b.id + '">試し読みをする</button>' +
-            '<button class="btn btn-ghost' + (on ? " on" : "") + '" data-favtoggle="' + b.id + '">' + (on ? "♥ お気に入り済み" : "♡ お気に入りに追加") + '</button>' +
-          '</div>' +
           (b.pdfUrl
             ? '<p class="trial-note">「本のページを開く」を押すと、Googleドライブでこの本のPDFが開きます。</p>'
-            : '<p class="trial-note">この本は、試し読みで冒頭3ページ分をお読みいただけます。</p>');
+            : '');
         detailOverlay.classList.add("open");
         document.body.style.overflow = "hidden";
       }
