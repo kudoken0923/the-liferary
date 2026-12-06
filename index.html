@@ -389,6 +389,51 @@
       .btn-ghost.on { background: var(--chip); color: var(--ink-soft); border-color: var(--line); }
       .trial-note { font-size: .78rem; color: var(--muted); margin-top: 14px; }
 
+      /* ---------- 音声プレイヤー（聞き流し） ---------- */
+      .audio-section { margin-top: 20px; border: 1.5px solid var(--accent); border-radius: 16px; padding: 18px; background: var(--bg-soft); }
+      .audio-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+      .audio-title { font-family: "Shippori Mincho B1", serif; font-size: 1.05rem; font-weight: 800; margin: 0; }
+      .audio-total { font-size: .8rem; color: var(--muted); }
+      .audio-now { font-size: .84rem; font-weight: 700; color: var(--accent-deep); margin: 10px 0 0; min-height: 1.4em; }
+      @media (prefers-color-scheme: dark) { .audio-now { color: var(--accent); } }
+      .audio-controls { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+      .audio-play-btn {
+        flex-shrink: 0; width: 56px; height: 56px; min-height: 56px; border-radius: 50%;
+        border: none; background: var(--accent); color: var(--accent-ink);
+        font-size: 1.25rem; line-height: 1; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: var(--shadow-sm); transition: filter .15s;
+      }
+      .audio-play-btn:hover { filter: brightness(1.12); }
+      .audio-play-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .audio-seek-wrap { flex: 1; min-width: 0; }
+      .audio-seek { width: 100%; accent-color: var(--accent); height: 28px; cursor: pointer; margin: 0; }
+      .audio-times { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+      .audio-speeds { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; }
+      .audio-speeds .sp-label { font-size: .78rem; color: var(--muted); margin-right: 2px; }
+      .speed-btn {
+        font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
+        padding: 6px 13px; min-height: 38px; border-radius: 999px;
+        border: 1.5px solid var(--accent); background: transparent; color: var(--accent);
+        transition: background .15s, color .15s;
+      }
+      .speed-btn.active { background: var(--accent); color: var(--accent-ink); }
+      .speed-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .audio-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+      .audio-row {
+        display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+        font: inherit; font-size: .9rem; color: var(--ink); cursor: pointer;
+        background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 10px 14px; min-height: 48px; transition: border-color .15s, background .15s;
+      }
+      .audio-row:hover { border-color: var(--accent); }
+      .audio-row:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .audio-row .ch-ico { flex-shrink: 0; width: 1.2em; text-align: center; font-size: .8rem; color: var(--muted); }
+      .audio-row .ch-title { flex: 1; min-width: 0; line-height: 1.5; }
+      .audio-row .ch-dur { flex-shrink: 0; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .audio-row.current { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      .audio-row.current .ch-ico, .audio-row.current .ch-dur { color: var(--accent-ink); opacity: .85; }
+
       /* 詳細ビューのボタン群：スマホでは幅・高さを揃えて整列 */
       @media (max-width: 640px) {
         .profile-card .cta-row { flex-direction: column; flex-wrap: nowrap; }
@@ -956,6 +1001,18 @@
           pdfUrl: "https://drive.google.com/file/d/19AZkpz0EHIkPC3UIwH-ba5fyC9EaG1ae/view",
           afterRead: "最後まで読んでいただき、ありがとうございます。頑張っても満たされないと感じるときは、自分の「評価軸」を見直すところから始めてみてください。「自分の場合はどうすればいい？」と思ったら、公式LINEから無料相談で一緒に整理しましょう。お気軽にご連絡ください。",
           desc: "「頑張っているのに満たされない」「人の目が気になる」「成果を出しても自分に自信が持てない」と悩む方に向けた、生き方の本質を見つめ直す一冊です。著者自身の挫折や経験、数多くの人とのコーチングを通じてたどり着いた「人生の評価軸」という考え方から、生きづらさの根本に迫ります。成果や肩書き、他人からの評価で自分の価値を測る生き方から、自分という存在そのものを土台にした生き方へ。自分を責め続ける日々から抜け出し、他人と比較することなく、自分らしく挑戦し、心から人生を楽しむための気づきが得られます。真面目で頑張り屋な人ほど、ぜひ手に取っていただきたい一冊です。",
+          audioChapters: [
+            { title: "はじめに", src: "audio/jinsei-no-hyokajiku/01_hajimeni.mp3", duration: 519 },
+            { title: "プロローグ", src: "audio/jinsei-no-hyokajiku/02_prologue.mp3", duration: 217 },
+            { title: "第一章 人はなぜ、自分を苦しめてしまうのか", src: "audio/jinsei-no-hyokajiku/03_chapter1.mp3", duration: 594 },
+            { title: "第二章 私たちは誰の人生を生きているのか", src: "audio/jinsei-no-hyokajiku/04_chapter2.mp3", duration: 749 },
+            { title: "第三章 あなたは何で自分を測っていますか", src: "audio/jinsei-no-hyokajiku/05_chapter3.mp3", duration: 344 },
+            { title: "第四章 あなたは「存在」を忘れている", src: "audio/jinsei-no-hyokajiku/06_chapter4.mp3", duration: 621 },
+            { title: "第五章 人は「何を持っているか」ではなく、「どう在るか」に惹かれる", src: "audio/jinsei-no-hyokajiku/07_chapter5.mp3", duration: 592 },
+            { title: "第六章 存在から始まる人生", src: "audio/jinsei-no-hyokajiku/08_chapter6.mp3", duration: 548 },
+            { title: "第七章 人生の評価軸を書き換える", src: "audio/jinsei-no-hyokajiku/09_chapter7.mp3", duration: 119 },
+            { title: "エピローグ", src: "audio/jinsei-no-hyokajiku/10_epilogue.mp3", duration: 189 }
+          ],
           pages_text: []
         },
         {
@@ -1500,6 +1557,7 @@
         readerOverlay.classList.remove("open");
         var on = favorites.has(b.id);
         var ap = authorProfile(b.author);
+        prepareAudioForBook(b);
         detailBody.innerHTML =
           '<div class="detail-grid"><div>' + coverHTML(b) + '</div><div>' +
             '<span class="genre-tag">' + esc(b.genre) + '</span>' +
@@ -1512,6 +1570,7 @@
             '<button class="btn-share" data-share="' + b.id + '">' + SHARE_ICON + 'この本をシェアする</button>' +
             '<button class="btn btn-ghost' + (on ? " on" : "") + '" data-favtoggle="' + b.id + '">' + (on ? "♥ お気に入り済み" : "♡ お気に入りに追加") + '</button>' +
           '</div>' +
+          (b.audioChapters ? audioSectionHTML(b) : '') +
           '<div class="meta-table">' +
             '<div class="meta-cell"><span>ページ数</span><b>' + b.pages + 'ページ</b></div>' +
             '<div class="meta-cell"><span>公開日</span><b>' + formatDate(b.date) + '</b></div>' +
@@ -1533,7 +1592,156 @@
             : '');
         detailOverlay.classList.add("open");
         document.body.style.overflow = "hidden";
+        syncAudioUI();
       }
+
+      /* ============ 音声プレイヤー（対象の本のみ・音声要素は1つだけ使い回す） ============ */
+      var audioEl = null;
+      var audioState = { bookId: null, index: -1, rate: 1 };
+
+      function getAudioEl() {
+        if (!audioEl) {
+          audioEl = new Audio();
+          audioEl.preload = "metadata";
+          audioEl.addEventListener("timeupdate", syncAudioUI);
+          audioEl.addEventListener("loadedmetadata", syncAudioUI);
+          audioEl.addEventListener("play", syncAudioUI);
+          audioEl.addEventListener("pause", syncAudioUI);
+          audioEl.addEventListener("ended", function () {
+            var b = audioState.bookId ? findBook(audioState.bookId) : null;
+            if (b && b.audioChapters && audioState.index >= 0 && audioState.index < b.audioChapters.length - 1) {
+              playChapter(audioState.index + 1);
+            } else {
+              syncAudioUI();
+            }
+          });
+        }
+        return audioEl;
+      }
+
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec == null || sec < 0) sec = 0;
+        sec = Math.floor(sec);
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+
+      function audioSectionHTML(b) {
+        var total = 0;
+        b.audioChapters.forEach(function (c) { total += c.duration; });
+        var rows = b.audioChapters.map(function (c, i) {
+          return '<li><button type="button" class="audio-row" data-chapter="' + i + '">' +
+            '<span class="ch-ico" aria-hidden="true">▶</span>' +
+            '<span class="ch-title">' + esc(c.title) + '</span>' +
+            '<span class="ch-dur">' + fmtTime(c.duration) + '</span></button></li>';
+        }).join("");
+        var speeds = [0.75, 1, 1.25, 1.5, 2].map(function (r) {
+          return '<button type="button" class="speed-btn' + (audioState.rate === r ? " active" : "") + '" data-speed="' + r + '">' + r + '倍</button>';
+        }).join("");
+        return '<section class="audio-section" aria-label="音声で聞く">' +
+          '<div class="audio-head"><h3 class="audio-title">🎧 音声で聞く（聞き流し）</h3>' +
+          '<span class="audio-total">全' + b.audioChapters.length + '章・約' + Math.round(total / 60) + '分</span></div>' +
+          '<p class="audio-now" id="audio-now"></p>' +
+          '<div class="audio-controls">' +
+            '<button type="button" class="audio-play-btn" id="audio-toggle" aria-label="再生／一時停止">▶</button>' +
+            '<div class="audio-seek-wrap">' +
+              '<input type="range" class="audio-seek" id="audio-seek" min="0" max="100" step="0.1" value="0" aria-label="再生位置" />' +
+              '<div class="audio-times"><span id="audio-cur">0:00</span><span id="audio-dur">0:00</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="audio-speeds"><span class="sp-label">再生速度</span>' + speeds + '</div>' +
+          '<ol class="audio-list">' + rows + '</ol>' +
+        '</section>';
+      }
+
+      /* 別の本を開いたら前の再生を引き継がない（同じ本の再描画では再生を続ける） */
+      function prepareAudioForBook(b) {
+        if (!b.audioChapters) { stopAudio(); audioState.bookId = null; audioState.index = -1; return; }
+        if (audioState.bookId !== b.id) {
+          stopAudio();
+          audioState.bookId = b.id;
+          audioState.index = -1;
+        }
+      }
+
+      function stopAudio() {
+        if (audioEl) { audioEl.pause(); }
+      }
+
+      function playChapter(i) {
+        var b = audioState.bookId ? findBook(audioState.bookId) : null;
+        if (!b || !b.audioChapters || !b.audioChapters[i]) return;
+        var a = getAudioEl();
+        audioState.index = i;
+        a.src = b.audioChapters[i].src;
+        a.playbackRate = audioState.rate;
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { syncAudioUI(); });
+        syncAudioUI();
+      }
+
+      function syncAudioUI() {
+        var now = document.getElementById("audio-now");
+        if (!now) return; /* プレイヤーが表示されていない本では何もしない */
+        var b = audioState.bookId ? findBook(audioState.bookId) : null;
+        var toggle = document.getElementById("audio-toggle");
+        var seek = document.getElementById("audio-seek");
+        var cur = document.getElementById("audio-cur");
+        var dur = document.getElementById("audio-dur");
+        var playing = !!(audioEl && !audioEl.paused && !audioEl.ended);
+        var ch = (b && b.audioChapters && audioState.index >= 0) ? b.audioChapters[audioState.index] : null;
+        now.textContent = ch ? (playing ? "再生中：" : "選択中：") + ch.title : "章を選ぶと再生が始まります";
+        if (toggle) toggle.textContent = playing ? "❚❚" : "▶";
+        var total = 0;
+        if (audioEl && isFinite(audioEl.duration) && audioEl.duration > 0) total = audioEl.duration;
+        else if (ch) total = ch.duration;
+        var pos = audioEl ? audioEl.currentTime : 0;
+        if (seek) {
+          seek.max = total > 0 ? total : 100;
+          if (document.activeElement !== seek) seek.value = pos;
+        }
+        if (cur) cur.textContent = fmtTime(pos);
+        if (dur) dur.textContent = fmtTime(total);
+        var rows = detailBody.querySelectorAll("[data-chapter]");
+        rows.forEach(function (row) {
+          var isCur = parseInt(row.dataset.chapter, 10) === audioState.index;
+          row.classList.toggle("current", isCur);
+          var ico = row.querySelector(".ch-ico");
+          if (ico) ico.textContent = isCur && playing ? "♪" : "▶";
+        });
+        var sps = detailBody.querySelectorAll("[data-speed]");
+        sps.forEach(function (btn) {
+          btn.classList.toggle("active", parseFloat(btn.dataset.speed) === audioState.rate);
+        });
+      }
+
+      detailBody.addEventListener("click", function (e) {
+        var row = e.target.closest("[data-chapter]");
+        if (row) { playChapter(parseInt(row.dataset.chapter, 10)); return; }
+        var sp = e.target.closest("[data-speed]");
+        if (sp) {
+          audioState.rate = parseFloat(sp.dataset.speed);
+          if (audioEl) audioEl.playbackRate = audioState.rate;
+          syncAudioUI();
+          return;
+        }
+        if (e.target.closest("#audio-toggle")) {
+          if (audioState.index < 0) { playChapter(0); return; }
+          var a = getAudioEl();
+          if (a.paused) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+          else a.pause();
+          syncAudioUI();
+        }
+      });
+
+      detailBody.addEventListener("input", function (e) {
+        if (e.target.id === "audio-seek" && audioEl && audioState.index >= 0) {
+          audioEl.currentTime = parseFloat(e.target.value) || 0;
+          var cur = document.getElementById("audio-cur");
+          if (cur) cur.textContent = fmtTime(audioEl.currentTime);
+        }
+      });
 
       detailBody.addEventListener("submit", function (e) {
         if (e.target.id !== "comment-form") return;
@@ -1712,6 +1920,7 @@
         if (sheet) sheet.scrollTop = 0;
       }
       function closeAll() {
+        stopAudio();
         currentDetailId = null;
         detailOverlay.classList.remove("open");
         readerOverlay.classList.remove("open");
