@@ -1672,14 +1672,23 @@
         return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
       }
 
+      function isNewBook(book) {
+        // NEWバッジは掲載日から1ヶ月間だけ表示する（2026-12-27ユーザー決定）
+        if (!book.date) return !!book.isNew;
+        var listed = new Date(book.date + "T00:00:00");
+        var limit = new Date(listed);
+        limit.setMonth(limit.getMonth() + 1);
+        return new Date() < limit;
+      }
+
       function coverHTML(book) {
         if (book.coverImage) {
           return '<div class="cover" style="background:#ffffff">' +
-            (book.isNew ? '<span class="new-badge">NEW</span>' : '') +
+            (isNewBook(book) ? '<span class="new-badge">NEW</span>' : '') +
             '<img class="cover-img' + (book.coverFit === "full" ? " fit-full" : "") + '" src="' + book.coverImage + '" alt="' + esc(book.title) + 'の表紙" /></div>';
         }
         return '<div class="cover cv-' + book.style + '" style="background:' + book.palette.bg + ';color:' + book.palette.fg + '">' +
-          (book.isNew ? '<span class="new-badge">NEW</span>' : '') +
+          (isNewBook(book) ? '<span class="new-badge">NEW</span>' : '') +
           '<div class="cover-inner">' +
             '<span class="cover-genre">' + esc(book.genre) + '</span>' +
             '<div class="cover-title sz-' + book.size + '">' + esc(book.title) + '</div>' +
